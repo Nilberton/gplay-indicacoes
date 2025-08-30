@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GPlay Indicações</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6d28d9',
+                        secondary: '#a855f7',
+                        dark: '#0f172a',
+                        darker: '#020617',
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #020617;
+            color: #e2e8f0;
+            padding-bottom: 80px; /* Espaço para o botão do WhatsApp */
+        }
+
+        /* Melhorias para mobile */
+        @media (max-width: 768px) {
+            .container {
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+            
+            .futuristic-card {
+                padding: 1.5rem;
+            }
+            
+            input, select, button {
+                font-size: 16px !important; /* Evita zoom em iOS */
+            }
+            
+            table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+            
+            #auth-screens {
+                padding: 1rem;
+            }
+            
+            #admin-tabs {
+                overflow-x: auto;
+                white-space: nowrap;
+                display: flex;
+            }
+            
+            #admin-tabs button {
+                flex-shrink: 0;
+            }
+        }
+        
+        .glow-effect {
+            box-shadow: 0 0 15px rgba(168, 85, 247, 0.5);
+        }
+        
+        .gradient-text {
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            background-image: linear-gradient(to right, #a855f7, #6d28d9);
+        }
+        
+        .status-pending {
+            color: #f59e0b;
+        }
+        
+        .status-contacted {
+            color: #3b82f6;
+        }
+        
+        .status-contracted {
+            color: #10b981;
+        }
+        
+        .status-rejected {
+            color: #ef4444;
+        }
+        
+        .futuristic-card {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(168, 85, 247, 0.2);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        
+        .futuristic-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(168, 85, 247, 0.2);
+        }
+        
+        input, select {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            color: white;
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 1rem;
+            box-sizing: border-box;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #a855f7;
+            box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.3);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, #6d28d9, #a855f7);
+            color: white;
+            transition: all 0.3s ease;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            width: 100%;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(168, 85, 247, 0.4);
+        }
+        
+        /* Remove scrollbars */
+        html {
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-darker">
+    <!-- Main Container -->
+    <div id="app" class="container mx-auto px-4 py-8" style="max-height: 100vh; overflow: hidden;">
+        <!-- Auth Screens -->
+        <div id="auth-screens" class="flex flex-col items-center justify-center h-screen">
+            <!-- Login Screen -->
+            <div id="login-screen" class="w-full max-w-md p-8 futuristic-card">
+                <h1 class="text-3xl font-bold text-center mb-6 gradient-text">GPlay Indicações</h1>
+                <form id="login-form" class="space-y-6">
+                    <div>
+                        <label for="login-number" class="block text-sm font-medium mb-1">Número</label>
+                        <input type="text" id="login-number" required class="w-full px-4 py-2 rounded-lg">
+                    </div>
+                    <div>
+                        <label for="login-password" class="block text-sm font-medium mb-1">Senha</label>
+                        <input type="password" id="login-password" required class="w-full px-4 py-2 rounded-lg">
+                    </div>
+                    <button type="submit" class="btn-primary w-full py-2 rounded-lg font-medium">Entrar</button>
+                    <p class="text-center text-sm">
+                        Não tem uma conta? <button type="button" id="show-register" class="text-secondary font-medium">Registre-se</button>
+                        <span class="mx-2">|</span>
+                        <button type="button" id="show-admin-login" class="text-secondary font-medium">Admin</button>
+                    </p>
+                </form>
+            </div>
+            
+            <!-- Register Screen (hidden by default) -->
+            <div id="register-screen" class="w-full max-w-md p-8 futuristic-card hidden">
+                <h1 class="text-3xl font-bold text-center mb-6 gradient-text">Criar Conta</h1>
+                <form id="register-form" class="space-y-6">
+                    <div>
+                        <label for="register-name" class="block text-sm font-medium mb-1">Nome Completo</label>
+                        <input type="text" id="register-name" required class="w-full px-4 py-2 rounded-lg">
+                    </div>
+                    <div>
+                        <label for="register-number" class="block text-sm font-medium mb-1">Número</label>
+                        <input type="text" id="register-number" required class="w-full px-4 py-2 rounded-lg">
+                    </div>
+                    <div>
+                        <label for="register-password" class="block text-sm font-medium mb-1">Senha</label>
+                        <input type="password" id="register-password" required class="w-full px-4 py-2 rounded-lg">
+                    </div>
+                    <button type="submit" class="btn-primary w-full py-2 rounded-lg font-medium">Criar Conta</button>
+                    <p class="text-center text-sm">
+                        Já tem uma conta? <button type="button" id="show-login" class="text-secondary font-medium">Faça login</button>
+                    </p>
+                </form>
+            </div>
+            
+            <!-- Admin Login (hidden by default) -->
+            <div id="admin-login-screen" class="w-full max-w-md p-8 futuristic-card hidden mt-8">
+                <h1 class="text-3xl font-bold text-center mb-6 gradient-text">Admin Login</h1>
+                <form id="admin-login-form" class="space-y-6">
+                    <div class="text-center mb-4">
+                        <p class="text-sm text-gray-400">Entre com as credenciais de administrador</p>
+                    </div>
+                    <div>
+                        <label for="admin-password" class="block text-sm font-medium mb-1">Senha Admin</label>
+                        <input type="password" id="admin-password" required class="w-full px-4 py-2 rounded-lg">
+                    </div>
+                    <button type="submit" class="btn-primary w-full py-2 rounded-lg font-medium">Acessar Painel Admin</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- User Dashboard (hidden by default) -->
+        <div id="user-dashboard" class="hidden" style="max-height: calc(100vh - 4rem); overflow-y: auto;">
+            <header class="flex justify-between items-center mb-8">
+                <h1 class="text-2xl font-bold gradient-text">Dashboard</h1>
+                <div class="flex items-center space-x-4">
+                    <span id="user-name-display" class="font-medium"></span>
+                    <button id="logout-btn" class="px-4 py-2 bg-red-600 rounded-lg text-sm">Sair</button>
+                </div>
+            </header>
+            
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="futuristic-card p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-400">Indicações Feitas</p>
+                            <h3 id="referrals-count" class="text-2xl font-bold">0</h3>
+                        </div>
+                        <div class="p-3 rounded-full bg-purple-900 bg-opacity-30">
+                            <i class="fas fa-users text-secondary text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="futuristic-card p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-400">Saldo para Saque</p>
+                            <h3 id="wallet-balance" class="text-2xl font-bold">R$ 0,00</h3>
+                        </div>
+                        <div class="p-3 rounded-full bg-purple-900 bg-opacity-30">
+                            <i class="fas fa-wallet text-secondary text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="futuristic-card p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-gray-400">Saldo Assinaturas</p>
+                            <h3 id="subscription-balance" class="text-2xl font-bold">R$ 0,00</h3>
+                        </div>
+                        <div class="p-3 rounded-full bg-purple-900 bg-opacity-30">
+                            <i class="fas fa-star text-secondary text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- New Referral Form -->
+            <div class="futuristic-card p-6 mb-8">
+                <h2 class="text-xl font-bold mb-4 gradient-text">Nova Indicação</h2>
+                <form id="referral-form" class="space-y-4">
+                    <div>
+                        <label for="referral-name" class="block text-sm font-medium mb-1">Nome do Indicado</label>
+                        <input type="text" id="referral-name" required class="w-full px-4 py-2 rounded-lg">
+                    </div>
+                    <div>
+                        <label for="referral-number" class="block text-sm font-medium mb-1">Número do Indicado</label>
+                        <input type="text" id="referral-number" required class="w-full px-4 py-2 rounded-lg">
+                    </div>
+                    <div>
+                        <label for="referral-product" class="block text-sm font-medium mb-1">Produto</label>
+                        <select id="referral-product" required class="w-full px-4 py-2 rounded-lg">
+                            <option value="">Selecione um produto</option>
+                            <!-- Products will be loaded here -->
+                        </select>
+                    </div>
+                    <div>
+                        <p class="block text-sm font-medium mb-2">Forma de Recebimento</p>
+                        <div class="flex space-x-4">
+                            <label class="inline-flex items-center">
+                                <input type="radio" name="payment-type" value="40" checked class="form-radio text-secondary">
+                                <span class="ml-2">40% em saldo para saque</span>
+                            </label>
+                            <label class="inline-flex items-center">
+                                <input type="radio" name="payment-type" value="100" class="form-radio text-secondary">
+                                <span class="ml-2">100% em saldo para assinaturas</span>
+                            </label>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary w-full py-2 rounded-lg font-medium">Cadastrar Indicação</button>
+                </form>
+            </div>
+            
+            <!-- Referrals List -->
+            <div class="futuristic-card p-6">
+                <h2 class="text-xl font-bold mb-4 gradient-text">Minhas Indicações</h2>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full">
+                        <thead>
+                            <tr class="border-b border-gray-700">
+                                <th class="px-4 py-3 text-left text-sm font-medium">Nome</th>
+                                <th class="px-4 py-3 text-left text-sm font-medium">Número</th>
+                                <th class="px-4 py-3 text-left text-sm font-medium">Produto</th>
+                                <th class="px-4 py-3 text-left text-sm font-medium">Status</th>
+                                <th class="px-4 py-3 text-left text-sm font-medium">Valor</th>
+                                <th class="px-4 py-3 text-left text-sm font-medium">Data</th>
+                            </tr>
+                        </thead>
+                        <tbody id="referrals-list" class="divide-y divide-gray-700">
+                            <!-- Referrals will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Withdraw Button -->
+            <div class="mt-6">
+                <button id="withdraw-btn" class="btn-primary px-6 py-2 rounded-lg font-medium">Solicitar Saque</button>
+            </div>
+            
+            <!-- WhatsApp Contact -->
+            <div id="whatsapp-contact" class="fixed bottom-6 right-6">
+                <button id="whatsapp-btn" class="bg-green-600 hover:bg-green-700 text-white p-4 rounded-full shadow-lg glow-effect">
+                    <i class="fab fa-whatsapp text-2xl"></i>
+                </button>
+                <div id="whatsapp-modal" class="hidden absolute bottom-full right-0 mb-4 w-72 futuristic-card p-4">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="font-bold">Atendimento via WhatsApp</h3>
+                        <button id="close-whatsapp" class="text-gray-400 hover:text-white">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <p class="text-sm mb-4">Horário de atendimento: Seg. à Sab. 15h às 03h</p>
+                    <div id="whatsapp-message" class="hidden bg-yellow-600 bg-opacity-20 text-yellow-300 text-xs p-2 rounded mb-2">
+                        Você está enviando mensagem fora do horário de atendimento. Pode enviar, mas só será respondido no próximo horário comercial.
+                    </div>
+                    <a id="whatsapp-link" href="https://wa.me/5519990151388" target="_blank" class="btn-primary block text-center py-2 rounded-lg">
+                        <i class="fab fa-whatsapp mr-2"></i> Enviar Mensagem
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Admin Dashboard (hidden by default) -->
+        <div id="admin-dashboard" class="hidden" style="max-height: calc(100vh - 4rem); overflow-y: auto;">
+            <header class="flex justify-between items-center mb-8">
+                <h1 class="text-2xl font-bold gradient-text">Painel Admin</h1>
+                <button id="admin-logout-btn" class="px-4 py-2 bg-red-600 rounded-lg text-sm">Sair</button>
+            </header>
+            
+            <!-- Admin Tabs -->
+            <div class="flex border-b border-gray-700 mb-6">
+                <button id="users-tab" class="px-4 py-2 font-medium border-b-2 border-secondary">Usuários</button>
+                <button id="referrals-tab" class="px-4 py-2 font-medium border-b-2 border-transparent">Indicações</button>
+                <button id="withdrawals-tab" class="px-4 py-2 font-medium border-b-2 border-transparent">Saques</button>
+                <button id="products-tab" class="px-4 py-2 font-medium border-b-2 border-transparent">Produtos</button>
+                <button id="credentials-tab" class="px-4 py-2 font-medium border-b-2 border-transparent">Credenciais</button>
+            </div>
+            
+            <!-- Users Tab -->
+            <div id="users-tab-content" class="space-y-6">
+                <div class="futuristic-card p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold gradient-text">Usuários Cadastrados</h2>
+                        <div class="text-sm">
+                            <span class="text-secondary font-medium" id="total-users">0</span> usuários no total
+                        </div>
+                    </div>
+                    <div>
+                        <table class="w-full">
+                            <thead>
+                                <tr class="border-b border-gray-700">
+                                    <th class="px-4 py-3 text-left text-sm font-medium">Nome</th>
+                                    <th class="px-4 py-3 text-left text-sm font-medium">Número</th>
+                                    <th class="px-4 py-3 text-left text-sm font-medium">Indicações</th>
+                                    <th class="px-4 py-3 text-left text-sm font-medium">Saldo Saque</th>
+                                    <th class="px-4 py-3 text-left text-sm font-medium">Saldo Assinaturas</th>
+                                    <th class="px-4 py-3 text-left text-sm font-medium">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-list" class="divide-y divide-gray-700">
+                                <!-- Users will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Referrals Tab (hidden by default) -->
+            <div id="referrals-tab-content" class="space-y-6 hidden">
+                <div class="futuristic-card p-6">
+                    <h2 class="text-xl font-bold mb-4 gradient-text">Todas as Indicações</h2>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full">
+                            <thead>
+                                <tr class="border-b border-gray-700">
+                                    <th class="px-4 py-3 text-left text-sm font-medium">Indicado</th>
+                                    <th class="px-4 py-3 text-left text-sm font-medium">Número</th>
+                                    <th class="px-4 py-3 text-left text-sm font-medium">Produto</th>
+                                    <th class="px-4 py-3 text-left text-sm font-medium">Status</th>
+                                    <th class="px-4 py-3 text-left text-sm font-medium">Valor</th>
+                                    <th class="px-4 py-3 text-left text-sm font-medium">Indicador</th>
+                                    <th class="px-4 py-3 text-left text-sm font-medium">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="all-referrals-list" class="divide-y divide-gray-700">
+                                <!-- All referrals will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Withdrawals Tab (hidden by default) -->
+            <div id="withdrawals-tab-content" class="space-y-6 hidden">
+                <div class="futuristic-card p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold gradient-text">Solicitações de Saque</h2>
+                        <div class="text-sm">
+                            <span class="text-secondary font-medium" id="total-withdrawals">0</span> solicitações
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full">
+                            <thead>
+                                <tr class="border-b border-gray-700">
+                                    <th class="px-4 py-3 text-left text-sm font-medium">Usuário</th>
+                                    <th class="px-4 py-3 text-left text-sm font-medium">Número</th>
+                                    <th class="px-4 py-3 text-left text-sm font-medium">Valor</th>
+                                    <th class="px-4 py-3 text-left text-sm font-medium">Método</th>
+                                    <th class="px-4 py-3 text-left text-sm font-medium">Detalhes</th>
+                                    <th class="px-4 py-3 text-left text-sm font-medium">Status</th>
+                                    <th class="px-4 py-3 text-left text-sm font-medium">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="withdrawals-list" class="divide-y divide-gray-700">
+                                <!-- Withdrawals will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="futuristic-card p-6">
+                    <h2 class="text-xl font-bold mb-4 gradient-text">Resumo Financeiro</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="p-4 border border-gray-700 rounded-lg">
+                            <p class="text-sm text-gray-400">Total Bruto em Indicações</p>
+                            <h3 id="total-referral-value" class="text-2xl font-bold">R$ 0,00</h3>
+                        </div>
+                        <div class="p-4 border border-gray-700 rounded-lg">
+                            <p class="text-sm text-gray-400">Total Liberado para Saque (40%)</p>
+                            <h3 id="total-withdrawable" class="text-2xl font-bold">R$ 0,00</h3>
+                        </div>
+                        <div class="p-4 border border-gray-700 rounded-lg">
+                            <p class="text-sm text-gray-400">Total em Assinaturas (100%)</p>
+                            <h3 id="total-subscriptions" class="text-2xl font-bold">R$ 0,00</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Products Tab (hidden by default) -->
+            <div id="products-tab-content" class="space-y-6 hidden">
+                <div class="futuristic-card p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xl font-bold gradient-text">Produtos Cadastrados</h2>
+                        <button id="add-product-btn" class="btn-primary px-4 py-2 rounded-lg text-sm">Adicionar Produto</button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full">
+                            <thead>
+                                <tr class="border-b border-gray-700">
+                                    <th class="px-4 py-3 text-left text-sm font-medium">Nome</th>
+                                    <th class="px-4 py-3 text-left text-sm font-medium">Valor</th>
+                                    <th class="px-4 py-3 text-left text-sm font-medium">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="products-list" class="divide-y divide-gray-700">
+                                <!-- Products will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            
+            <!-- Credentials Tab (hidden by default) -->
+            <div id="credentials-tab-content" class="space-y-6 hidden">
+                <div class="futuristic-card p-6">
+                    <h2 class="text-xl font-bold mb-4 gradient-text">Credenciais de Acesso Admin</h2>
+                    <div class="flex flex-col space-y-4">
+                        <div>
+                            <p class="text-sm text-gray-400">Usuário atual:</p>
+                            <p class="text-lg">gplay</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-400">Senha atual:</p>
+                            <p class="text-lg">••••••••</p>
+                        </div>
+                        <button id="change-credentials-btn" class="btn-primary w-full py-2 rounded-lg font-medium">Alterar Credenciais</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Add Product Modal (hidden by default) -->
+            <div id="product-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+                <div class="futuristic-card p-6 w-full max-w-md">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-bold gradient-text">Adicionar Produto</h3>
+                        <button id="close-product-modal" class="text-gray-400 hover:text-white">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <form id="product-form" class="space-y-4">
+                        <input type="hidden" id="product-id">
+                        <div>
+                            <label for="product-name" class="block text-sm font-medium mb-1">Nome do Produto</label>
+                            <input type="text" id="product-name" required class="w-full px-4 py-2 rounded-lg">
+                        </div>
+                        <div>
+                            <label for="product-value" class="block text-sm font-medium mb-1">Valor (R$)</label>
+                            <input type="number" id="product-value" step="0.01" min="0" required class="w-full px-4 py-2 rounded-lg">
+                        </div>
+                        <button type="submit" class="btn-primary w-full py-2 rounded-lg font-medium">Salvar Produto</button>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Withdrawal Details Modal (hidden by default) -->
+            <div id="withdrawal-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+                <div class="futuristic-card p-6 w-full max-w-md">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-bold gradient-text">Detalhes do Saque</h3>
+                        <button id="close-withdrawal-modal" class="text-gray-400 hover:text-white">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div id="withdrawal-details" class="space-y-4 mb-4">
+                        <!-- Details will be loaded here -->
+                    </div>
+                    <div class="flex space-x-4">
+                        <button id="approve-withdrawal" class="btn-primary flex-1 py-2 rounded-lg font-medium">Aprovar</button>
+                        <button id="reject-withdrawal" class="bg-red-600 flex-1 py-2 rounded-lg font-medium">Rejeitar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Profile Modal -->
+    <div id="user-profile-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+        <div class="futuristic-card p-6 w-full max-w-md">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold gradient-text">Perfil do Usuário</h3>
+                <button id="close-user-profile" class="text-gray-400 hover:text-white">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="user-profile-content" class="space-y-4">
+                <div>
+                    <p class="text-sm text-gray-400">Nome</p>
+                    <p id="profile-name" class="text-lg"></p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-400">Número</p>
+                    <p id="profile-number" class="text-lg"></p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-400">Status</p>
+                    <p id="profile-status" class="text-lg"></p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-400">Indicações</p>
+                    <p id="profile-referrals" class="text-lg"></p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-400">Saldo Saque</p>
+                    <p id="profile-wallet" class="text-lg"></p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-400">Saldo Assinaturas</p>
+                    <p id="profile-subscription" class="text-lg"></p>
+                </div>
+                <div class="flex space-x-4 pt-4">
+                    <button id="block-user-btn" class="btn-primary flex-1 py-2 rounded-lg font-medium">Bloquear</button>
+                    <button id="unblock-user-btn" class="bg-green-600 flex-1 py-2 rounded-lg font-medium hidden">Desbloquear</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Database simulation using localStorage
+        const DB = {
+            users: JSON.parse(localStorage.getItem('gplay_users')) || [
+                {
+                    id: 1,
+                    name: "Admin",
+                    number: "admin",
+                    password: "406622Aa",
+                    wallet: 0,
+                    subscriptionBalance: 0,
+                    referralsCount: 0,
+                    isBlocked: false
+                }
+            ],
+            referrals: JSON.parse(localStorage.getItem('gplay_referrals')) || [],
+            withdrawals: JSON.parse(localStorage.getItem('gplay_withdrawals')) || [],
+            products: JSON.parse(localStorage.getItem('gplay_products')) || [
+                { id: 1, name: "Plano Básico", value: 100.00 },
+                { id: 2, name: "Plano Premium", value: 200.00 },
+                { id: 3, name: "Plano VIP", value: 500.00 }
+            ],
+            
+            save: function() {
+                localStorage.setItem('gplay_users', JSON.stringify(this.users));
+                localStorage.setItem('gplay_referrals', JSON.stringify(this.referrals));
+                localStorage.setItem('gplay_withdrawals', JSON.stringify(this.withdrawals));
+                localStorage.setItem('gplay_products', JSON.stringify(this.products));
+            },
+            
+            // User methods
+            addUser: function(user) {
+                user.id = this.users.length > 0 ? Math.max(...this.users.map(u => u.id)) + 1 : 1;
+                user.wallet = 0;
+                user.subscriptionBalance = 0;
+                this.users.push(user);
+                this.save();
+                return user;
+            },
+            
+            getUserByNumber: function(number) {
+                return this.users.find(u => u.number === number);
+            },
+
+            toggleUserBlock: function(number) {
+                const user = this.getUserByNumber(number);
+                if (user) {
+                    user.isBlocked = !user.isBlocked;
+                    this.save();
+                    return true;
+                }
+                return false;
+            },
+            
+            // Referral methods
+            addReferral: function(referral) {
+                referral.id = this.referrals.length > 0 ? Math.max(...this.referrals.map(r => r.id)) + 1 : 1;
+                referral.date = new Date().toISOString();
+                referral.status = 'pending'; // pending, contacted, contracted, rejected
+                this.referrals.push(referral);
+                
+                // Update user stats
+                const user = this.getUserByNumber(referral.userNumber);
+                if (user) {
+                    user.referralsCount = (user.referralsCount || 0) + 1;
+                }
+                
+                this.save();
+                return referral;
+            },
+            
+            getReferralsByUser: function(userNumber) {
+                return this.referrals.filter(r => r.userNumber === userNumber);
+            },
+            
+            updateReferralStatus: function(id, status) {
+                const referral = this.referrals.find(r => r.id === id);
+                if (referral) {
+                    referral.status = status;
+                    
+                    // If contracted, credit the user
+                    if (status === 'contracted') {
+                        const user = this.getUserByNumber(referral.userNumber);
+                        if (user) {
+                            const product = this.products.find(p => p.name === referral.product);
+                            if (product) {
+                                if (referral.paymentType === '40') {
+                                    user.wallet += product.value * 0.4;
+                                } else {
+                                    user.subscriptionBalance += product.value;
+                                }
+                            }
+                        }
+                    }
+                    
+                    this.save();
+                    
+                    // Check if the referring user is currently logged in
+                    if (AppState.currentUser && referral.userNumber === AppState.currentUser.number) {
+                        AppState.loadUserData(); // Refresh the user's dashboard
+                    }
+                    
+                    return true;
+                }
+                return false;
+            },
+            
+            // Withdrawal methods
+            addWithdrawal: function(withdrawal) {
+                withdrawal.id = this.withdrawals.length > 0 ? Math.max(...this.withdrawals.map(w => w.id)) + 1 : 1;
+                withdrawal.date = new Date().toISOString();
+                withdrawal.status = 'pending'; // pending, approved, rejected
+                this.withdrawals.push(withdrawal);
+                
+                // Deduct from user's wallet
+                const user = this.getUserByNumber(withdrawal.userNumber);
+                if (user) {
+                    user.wallet -= withdrawal.amount;
+                }
+                
+                this.save();
+                return withdrawal;
+            },
+            
+            updateWithdrawalStatus: function(id, status) {
+                const withdrawal = this.withdrawals.find(w => w.id === id);
+                if (withdrawal) {
+                    withdrawal.status = status;
+                    
+                    // If rejected, return funds to user
+                    if (status === 'rejected') {
+                        const user = this.getUserByNumber(withdrawal.userNumber);
+                        if (user) {
+                            user.wallet += withdrawal.amount;
+                        }
+                    }
+                    
+                    this.save();
+                    return true;
+                }
+                return false;
+            },
+            
+            // Product methods
+            addProduct: function(product) {
+                product.id = this.products.length > 0 ? Math.max(...this.products.map(p => p.id)) + 1 : 1;
+                this.products.push(product);
+                this.save();
+                return product;
+            },
+            
+            updateProduct: function(id, product) {
+                const index = this.products.findIndex(p => p.id === id);
+                if (index !== -1) {
+                    this.products[index] = { ...this.products[index], ...product };
+                    this.save();
+                    return true;
+                }
+                return false;
+            },
+            
+            deleteProduct: function(id) {
+                const index = this.products.findIndex(p => p.id === id);
+                if (index !== -1) {
+                    this.products.splice(index, 1);
+                    this.save();
+                    return true;
+                }
+                return false;
+            },
+            
+            // Stats methods
+            getStats: function() {
+                const totalReferralValue = this.referrals
+                    .filter(r => r.status === 'contracted')
+                    .reduce((sum, r) => {
+                        const product = this.products.find(p => p.name === r.product);
+                        return sum + (product ? product.value : 0);
+                    }, 0);
+                
+                const totalWithdrawable = this.referrals
+                    .filter(r => r.status === 'contracted' && r.paymentType === '40')
+                    .reduce((sum, r) => {
+                        const product = this.products.find(p => p.name === r.product);
+                        return sum + (product ? product.value * 0.4 : 0);
+                    }, 0);
+                
+                const totalSubscriptions = this.referrals
+                    .filter(r => r.status === 'contracted' && r.paymentType === '100')
+                    .reduce((sum, r) => {
+                        const product = this.products.find(p => p.name === r.product);
+                        return sum + (product ? product.value : 0);
+                    }, 0);
+                
+                return {
+                    totalReferralValue,
+                    totalWithdrawable,
+                    totalSubscriptions
+                };
+            }
+        };
+
+        // App state
+        const AppState = {
+            currentUser: null,
+            currentTab: 'users',
+            
+            init: function() {
+                // Check if user is logged in
+                const loggedInUser = localStorage.getItem('gplay_loggedInUser');
+                const isAdmin = localStorage.getItem('gplay_isAdmin') === 'true';
+                
+                if (loggedInUser) {
+                    this.currentUser = JSON.parse(loggedInUser);
+                    if (isAdmin) {
+                        this.showAdminDashboard();
+                    } else {
+                        this.showUserDashboard();
+                    }
+                } else {
+                    this.showAuthScreen();
+                }
+                
+                // Load products dropdown
+                this.loadProductsDropdown();
+                
+                // Set up event listeners
+                this.setupEventListeners();
+            },
+            
+            showAuthScreen: function() {
+                document.getElementById('auth-screens').classList.remove('hidden');
+                document.getElementById('user-dashboard').classList.add('hidden');
+                document.getElementById('admin-dashboard').classList.add('hidden');
+                document.getElementById('login-screen').classList.remove('hidden');
+                document.getElementById('register-screen').classList.add('hidden');
+                document.getElementById('admin-login-screen').classList.add('hidden');
+            },
+            
+            showUserDashboard: function() {
+                document.getElementById('auth-screens').classList.add('hidden');
+                document.getElementById('user-dashboard').classList.remove('hidden');
+                document.getElementById('admin-dashboard').classList.add('hidden');
+                
+                // Update user info
+                document.getElementById('user-name-display').textContent = this.currentUser.name;
+                
+                // Load user data
+                this.loadUserData();
+            },
+            
+            showAdminDashboard: function() {
+                document.getElementById('auth-screens').classList.add('hidden');
+                document.getElementById('user-dashboard').classList.add('hidden');
+                document.getElementById('admin-dashboard').classList.remove('hidden');
+                
+                // Load admin data
+                this.loadAdminData();
+            },
+            
+            loadProductsDropdown: function() {
+                const select = document.getElementById('referral-product');
+                select.innerHTML = '<option value="">Selecione um produto</option>';
+                
+                DB.products.forEach(product => {
+                    const option = document.createElement('option');
+                    option.value = product.name;
+                    option.textContent = `${product.name} - R$ ${product.value.toFixed(2)}`;
+                    select.appendChild(option);
+                });
+            },
+            
+            loadUserData: function() {
+                if (!this.currentUser) return;
+                
+                // Update stats
+                const user = DB.getUserByNumber(this.currentUser.number);
+                if (user) {
+                    document.getElementById('referrals-count').textContent = user.referralsCount || 0;
+                    document.getElementById('wallet-balance').textContent = `R$ ${user.wallet.toFixed(2)}`;
+                    document.getElementById('subscription-balance').textContent = `R$ ${user.subscriptionBalance.toFixed(2)}`;
+                }
+                
+                // Load referrals
+                const referrals = DB.getReferralsByUser(this.currentUser.number);
+                const referralsList = document.getElementById('referrals-list');
+                referralsList.innerHTML = '';
+                
+                if (referrals.length === 0) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = '<td colspan="6" class="px-4 py-3 text-center text-sm text-gray-400">Nenhuma indicação encontrada</td>';
+                    referralsList.appendChild(row);
+                } else {
+                    referrals.forEach(referral => {
+                        const row = document.createElement('tr');
+                        row.className = 'hover:bg-gray-800';
+                        
+                        const product = DB.products.find(p => p.name === referral.product);
+                        const value = product ? product.value : 0;
+                        const paymentValue = referral.paymentType === '40' ? value * 0.4 : value;
+                        
+                        let statusClass = '';
+                        let statusText = '';
+                        
+                        switch(referral.status) {
+                            case 'pending':
+                                statusClass = 'status-pending';
+                                statusText = 'Pendente';
+                                break;
+                            case 'contacted':
+                                statusClass = 'status-contacted';
+                                statusText = 'Contatado';
+                                break;
+                            case 'contracted':
+                                statusClass = 'status-contracted';
+                                statusText = 'Contratou';
+                                break;
+                            case 'rejected':
+                                statusClass = 'status-rejected';
+                                statusText = 'Não retornou';
+                                break;
+                        }
+                        
+                        row.innerHTML = `
+                            <td class="px-4 py-3">${referral.name}</td>
+                            <td class="px-4 py-3">${referral.number}</td>
+                            <td class="px-4 py-3">${referral.product}</td>
+                            <td class="px-4 py-3 ${statusClass}">${statusText}</td>
+                            <td class="px-4 py-3">R$ ${paymentValue.toFixed(2)}</td>
+                            <td class="px-4 py-3">${new Date(referral.date).toLocaleDateString()}</td>
+                        `;
+                        
+                        referralsList.appendChild(row);
+                    });
+                }
+            },
+            
+            loadAdminData: function() {
+                // Load users
+                const usersList = document.getElementById('users-list');
+                usersList.innerHTML = '';
+                
+                document.getElementById('total-users').textContent = DB.users.length;
+                
+                if (DB.users.length === 0) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = '<td colspan="5" class="px-4 py-3 text-center text-sm text-gray-400">Nenhum usuário encontrado</td>';
+                    usersList.appendChild(row);
+                } else {
+                    DB.users.forEach(user => {
+                        const row = document.createElement('tr');
+                        row.className = 'hover:bg-gray-800';
+                        
+                        row.innerHTML = `
+                            <td class="px-4 py-3">${user.name}</td>
+                            <td class="px-4 py-3">${user.number}</td>
+                            <td class="px-4 py-3">${user.referralsCount || 0}</td>
+                            <td class="px-4 py-3">R$ ${user.wallet.toFixed(2)}</td>
+                            <td class="px-4 py-3">R$ ${user.subscriptionBalance.toFixed(2)}</td>
+                            <td class="px-4 py-3">
+                                <button data-id="${user.number}" class="text-secondary hover:text-purple-300 text-sm view-profile">Ver Perfil</button>
+                            </td>
+                        `;
+                        
+                        usersList.appendChild(row);
+                    });
+                }
+                
+                // Load referrals
+                this.loadAllReferrals();
+                
+                // Load withdrawals
+                this.loadWithdrawals();
+                
+                // Load products
+                this.loadProducts();
+                
+                // Load stats
+                const stats = DB.getStats();
+                document.getElementById('total-referral-value').textContent = `R$ ${stats.totalReferralValue.toFixed(2)}`;
+                document.getElementById('total-withdrawable').textContent = `R$ ${stats.totalWithdrawable.toFixed(2)}`;
+                document.getElementById('total-subscriptions').textContent = `R$ ${stats.totalSubscriptions.toFixed(2)}`;
+            },
+            
+            loadAllReferrals: function() {
+                const referralsList = document.getElementById('all-referrals-list');
+                referralsList.innerHTML = '';
+                
+                if (DB.referrals.length === 0) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = '<td colspan="7" class="px-4 py-3 text-center text-sm text-gray-400">Nenhuma indicação encontrada</td>';
+                    referralsList.appendChild(row);
+                } else {
+                    DB.referrals.forEach(referral => {
+                        const row = document.createElement('tr');
+                        row.className = 'hover:bg-gray-800';
+                        
+                        const product = DB.products.find(p => p.name === referral.product);
+                        const value = product ? product.value : 0;
+                        const paymentValue = referral.paymentType === '40' ? value * 0.4 : value;
+                        
+                        let statusClass = '';
+                        let statusText = '';
+                        
+                        switch(referral.status) {
+                            case 'pending':
+                                statusClass = 'status-pending';
+                                statusText = 'Pendente';
+                                break;
+                            case 'contacted':
+                                statusClass = 'status-contacted';
+                                statusText = 'Contatado';
+                                break;
+                            case 'contracted':
+                                statusClass = 'status-contracted';
+                                statusText = 'Contratou';
+                                break;
+                            case 'rejected':
+                                statusClass = 'status-rejected';
+                                statusText = 'Não retornou';
+                                break;
+                        }
+                        
+                        const user = DB.users.find(u => u.number === referral.userNumber);
+                        const userName = user ? user.name : 'Desconhecido';
+                        
+                        row.innerHTML = `
+                            <td class="px-4 py-3">${referral.name}</td>
+                            <td class="px-4 py-3">${referral.number}</td>
+                            <td class="px-4 py-3">${referral.product}</td>
+                            <td class="px-4 py-3 ${statusClass}">${statusText}</td>
+                            <td class="px-4 py-3">R$ ${paymentValue.toFixed(2)}</td>
+                            <td class="px-4 py-3">${userName}</td>
+                            <td class="px-4 py-3">
+                                <div class="flex space-x-2">
+                                    <button data-id="${referral.id}" data-action="contacted" class="text-blue-400 hover:text-blue-300 text-sm">Contatado</button>
+                                    <button data-id="${referral.id}" data-action="contracted" class="text-green-400 hover:text-green-300 text-sm">Contratou</button>
+                                    <button data-id="${referral.id}" data-action="rejected" class="text-red-400 hover:text-red-300 text-sm">Rejeitar</button>
+                                </div>
+                            </td>
+                        `;
+                        
+                        referralsList.appendChild(row);
+                    });
+                }
+            },
+            
+            loadWithdrawals: function() {
+                const withdrawalsList = document.getElementById('withdrawals-list');
+                withdrawalsList.innerHTML = '';
+                
+                document.getElementById('total-withdrawals').textContent = DB.withdrawals.length;
+                
+                if (DB.withdrawals.length === 0) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = '<td colspan="7" class="px-4 py-3 text-center text-sm text-gray-400">Nenhuma solicitação de saque encontrada</td>';
+                    withdrawalsList.appendChild(row);
+                } else {
+                    DB.withdrawals.forEach(withdrawal => {
+                        const row = document.createElement('tr');
+                        row.className = 'hover:bg-gray-800';
+                        
+                        const user = DB.users.find(u => u.number === withdrawal.userNumber);
+                        const userName = user ? user.name : 'Desconhecido';
+                        
+                        let statusClass = '';
+                        let statusText = '';
+                        
+                        switch(withdrawal.status) {
+                            case 'pending':
+                                statusClass = 'status-pending';
+                                statusText = 'Pendente';
+                                break;
+                            case 'approved':
+                                statusClass = 'status-contracted';
+                                statusText = 'Aprovado';
+                                break;
+                            case 'rejected':
+                                statusClass = 'status-rejected';
+                                statusText = 'Rejeitado';
+                                break;
+                        }
+                        
+                        row.innerHTML = `
+                            <td class="px-4 py-3">${userName}</td>
+                            <td class="px-4 py-3">${withdrawal.userNumber}</td>
+                            <td class="px-4 py-3">R$ ${withdrawal.amount.toFixed(2)}</td>
+                            <td class="px-4 py-3">${withdrawal.method}</td>
+                            <td class="px-4 py-3">${withdrawal.details}</td>
+                            <td class="px-4 py-3 ${statusClass}">${statusText}</td>
+                            <td class="px-4 py-3">
+                                <button data-id="${withdrawal.id}" class="text-secondary hover:text-purple-300 text-sm view-withdrawal">Ver</button>
+                            </td>
+                        `;
+                        
+                        withdrawalsList.appendChild(row);
+                    });
+                }
+            },
+            
+            loadProducts: function() {
+                const productsList = document.getElementById('products-list');
+                productsList.innerHTML = '';
+                
+                if (DB.products.length === 0) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = '<td colspan="3" class="px-4 py-3 text-center text-sm text-gray-400">Nenhum produto encontrado</td>';
+                    productsList.appendChild(row);
+                } else {
+                    DB.products.forEach(product => {
+                        const row = document.createElement('tr');
+                        row.className = 'hover:bg-gray-800';
+                        
+                        row.innerHTML = `
+                            <td class="px-4 py-3">${product.name}</td>
+                            <td class="px-4 py-3">R$ ${product.value.toFixed(2)}</td>
+                            <td class="px-4 py-3">
+                                <div class="flex space-x-2">
+                                    <button data-id="${product.id}" class="text-secondary hover:text-purple-300 text-sm edit-product">Editar</button>
+                                    <button data-id="${product.id}" class="text-red-400 hover:text-red-300 text-sm delete-product">Excluir</button>
+                                </div>
+                            </td>
+                        `;
+                        
+                        productsList.appendChild(row);
+                    });
+                }
+            },
+            
+            setupEventListeners: function() {
+                // Auth screens
+                document.getElementById('show-register').addEventListener('click', () => {
+                    document.getElementById('login-screen').classList.add('hidden');
+                    document.getElementById('register-screen').classList.remove('hidden');
+                    document.getElementById('admin-login-screen').classList.add('hidden');
+                });
+                
+                document.getElementById('show-login').addEventListener('click', () => {
+                    document.getElementById('register-screen').classList.add('hidden');
+                    document.getElementById('login-screen').classList.remove('hidden');
+                    document.getElementById('admin-login-screen').classList.add('hidden');
+                });
+                
+                // Login form
+                document.getElementById('login-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    
+                    const number = document.getElementById('login-number').value;
+                    const password = document.getElementById('login-password').value;
+                    
+                    const user = DB.getUserByNumber(number);
+                    
+                    if (user && user.password === password) {
+                        if (user.isBlocked) {
+                            alert('Este usuário está bloqueado. Entre em contato com o administrador.');
+                            return;
+                        }
+                        this.currentUser = user;
+                        localStorage.setItem('gplay_loggedInUser', JSON.stringify(user));
+                        localStorage.setItem('gplay_isAdmin', 'false');
+                        this.showUserDashboard();
+                    } else {
+                        alert('Número ou senha incorretos');
+                    }
+                });
+                
+                // Register form
+                document.getElementById('register-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    
+                    const name = document.getElementById('register-name').value;
+                    const number = document.getElementById('register-number').value;
+                    const password = document.getElementById('register-password').value;
+                    
+                    // Check if number already exists
+                    if (DB.getUserByNumber(number)) {
+                        alert('Este número já está cadastrado no sistema');
+                        return;
+                    }
+                    
+                    const user = DB.addUser({
+                        name,
+                        number,
+                        password
+                    });
+                    
+                    this.currentUser = user;
+                    localStorage.setItem('gplay_loggedInUser', JSON.stringify(user));
+                    localStorage.setItem('gplay_isAdmin', 'false');
+                    this.showUserDashboard();
+                });
+                
+                // Show admin login
+                document.getElementById('show-admin-login').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    document.getElementById('login-screen').classList.add('hidden');
+                    document.getElementById('register-screen').classList.add('hidden');
+                    document.getElementById('admin-login-screen').classList.remove('hidden');
+                });
+
+                // Admin login
+                document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    
+                    const password = document.getElementById('admin-password').value;
+                    
+                    if (password === '406622Aa') {
+                        this.currentUser = { name: 'Admin', number: 'admin' };
+                        localStorage.setItem('gplay_loggedInUser', JSON.stringify(this.currentUser));
+                        localStorage.setItem('gplay_isAdmin', 'true');
+                        this.showAdminDashboard();
+                    } else {
+                        alert('Senha admin incorreta');
+                    }
+                });
+                
+                // Logout buttons
+                document.getElementById('logout-btn').addEventListener('click', () => {
+                    localStorage.removeItem('gplay_loggedInUser');
+                    localStorage.removeItem('gplay_isAdmin');
+                    this.currentUser = null;
+                    this.showAuthScreen();
+                });
+                
+                document.getElementById('admin-logout-btn').addEventListener('click', () => {
+                    localStorage.removeItem('gplay_loggedInUser');
+                    localStorage.removeItem('gplay_isAdmin');
+                    this.currentUser = null;
+                    this.showAuthScreen();
+                });
+                
+                // Referral form
+                document.getElementById('referral-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    
+                    if (!this.currentUser) return;
+                    
+                    const name = document.getElementById('referral-name').value;
+                    const number = document.getElementById('referral-number').value;
+                    const product = document.getElementById('referral-product').value;
+                    const paymentType = document.querySelector('input[name="payment-type"]:checked').value;
+                    
+                    // Check if referral number is already in the system
+                    if (DB.getUserByNumber(number)) {
+                        alert('Este número já está cadastrado no sistema da GPlay e não pode ser usado como indicação');
+                        return;
+                    }
+                    
+                    // Check if this number was already referred
+                    const existingReferral = DB.referrals.find(r => r.number === number);
+                    if (existingReferral) {
+                        alert('Este número já foi indicado anteriormente');
+                        return;
+                    }
+                    
+                    DB.addReferral({
+                        name,
+                        number,
+                        product,
+                        paymentType,
+                        userNumber: this.currentUser.number
+                    });
+                    
+                    // Reset form
+                    document.getElementById('referral-form').reset();
+                    
+                    // Reload user data
+                    this.loadUserData();
+                    
+                    alert('Indicação cadastrada com sucesso!');
+                });
+                
+                // Withdraw button
+                document.getElementById('withdraw-btn').addEventListener('click', () => {
+                    if (!this.currentUser) return;
+                    
+                    const user = DB.getUserByNumber(this.currentUser.number);
+                    if (!user || user.wallet <= 0) {
+                        alert('Você não tem saldo disponível para saque');
+                        return;
+                    }
+                    
+                    const method = prompt('Método de saque (PIX ou Assinatura):');
+                    if (!method) return;
+                    
+                    let details = '';
+                    
+                    if (method.toLowerCase() === 'pix') {
+                        const keyType = prompt('Tipo de chave PIX (CPF, Email, Telefone, Aleatória):');
+                        const key = prompt('Chave PIX:');
+                        
+                        if (!keyType || !key) {
+                            alert('Dados PIX incompletos');
+                            return;
+                        }
+                        
+                        details = `PIX (${keyType}): ${key}`;
+                    } else if (method.toLowerCase() === 'assinatura') {
+                        const subscription = prompt('Nome da assinatura que deseja usar o saldo:');
+                        
+                        if (!subscription) {
+                            alert('Nome da assinatura não informado');
+                            return;
+                        }
+                        
+                        details = `Assinatura: ${subscription}`;
+                    } else {
+                        alert('Método inválido');
+                        return;
+                    }
+                    
+                    DB.addWithdrawal({
+                        userNumber: user.number,
+                        amount: user.wallet,
+                        method,
+                        details
+                    });
+                    
+                    // Reload user data
+                    this.loadUserData();
+                    
+                    alert('Solicitação de saque enviada com sucesso!');
+                });
+                
+                // WhatsApp contact
+                document.getElementById('whatsapp-btn').addEventListener('click', () => {
+                    const modal = document.getElementById('whatsapp-modal');
+                    modal.classList.toggle('hidden');
+                    
+                    // Check if current time is within business hours
+                    const now = new Date();
+                    const day = now.getDay(); // 0 = Sunday, 1 = Monday, ..., 6 = Saturday
+                    const hours = now.getHours();
+                    
+                    const isWeekday = day >= 1 && day <= 6; // Monday to Saturday
+                    const isBusinessHours = isWeekday && hours >= 15 && hours < 3;
+                    
+                    if (!isBusinessHours) {
+                        document.getElementById('whatsapp-message').classList.remove('hidden');
+                    } else {
+                        document.getElementById('whatsapp-message').classList.add('hidden');
+                    }
+                });
+                
+                document.getElementById('close-whatsapp').addEventListener('click', () => {
+                    document.getElementById('whatsapp-modal').classList.add('hidden');
+                });
+                
+                // Admin tabs
+                document.getElementById('users-tab').addEventListener('click', () => {
+                    this.switchTab('users');
+                });
+                
+                document.getElementById('referrals-tab').addEventListener('click', () => {
+                    this.switchTab('referrals');
+                });
+                
+                document.getElementById('withdrawals-tab').addEventListener('click', () => {
+                    this.switchTab('withdrawals');
+                });
+                
+                document.getElementById('products-tab').addEventListener('click', () => {
+                    this.switchTab('products');
+                });
+                
+                // Credentials tab
+                document.getElementById('credentials-tab').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.switchTab('credentials');
+                });
+
+                // Change credentials button
+                document.getElementById('change-credentials-btn').addEventListener('click', () => {
+                    document.getElementById('credentials-modal').classList.remove('hidden');
+                });
+
+                // Close credentials modal
+                document.getElementById('close-credentials-modal').addEventListener('click', () => {
+                    document.getElementById('credentials-modal').classList.add('hidden');
+                });
+
+                // Credentials form
+                document.getElementById('credentials-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const username = document.getElementById('admin-username').value;
+                    const password = document.getElementById('new-admin-password').value;
+                    
+                    // Here you would normally save these to a database
+                    // For this demo, we'll just update the modal display
+                    alert('Credenciais atualizadas com sucesso!');
+                    document.getElementById('credentials-modal').classList.add('hidden');
+                });
+
+                // Add product button
+                document.getElementById('add-product-btn').addEventListener('click', () => {
+                    document.getElementById('product-form').reset();
+                    document.getElementById('product-id').value = '';
+                    document.getElementById('product-modal').classList.remove('hidden');
+                });
+                
+                // Close product modal
+                document.getElementById('close-product-modal').addEventListener('click', () => {
+                    document.getElementById('product-modal').classList.add('hidden');
+                });
+                
+                // Product form
+                document.getElementById('product-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    
+                    const id = document.getElementById('product-id').value;
+                    const name = document.getElementById('product-name').value;
+                    const value = parseFloat(document.getElementById('product-value').value);
+                    
+                    if (id) {
+                        // Update existing product
+                        DB.updateProduct(parseInt(id), { name, value });
+                    } else {
+                        // Add new product
+                        DB.addProduct({ name, value });
+                    }
+                    
+                    document.getElementById('product-modal').classList.add('hidden');
+                    this.loadProducts();
+                    this.loadProductsDropdown();
+                });
+                
+                // Edit product (delegated)
+                document.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('edit-product')) {
+                        const id = e.target.getAttribute('data-id');
+                        const product = DB.products.find(p => p.id === parseInt(id));
+                        
+                        if (product) {
+                            document.getElementById('product-id').value = product.id;
+                            document.getElementById('product-name').value = product.name;
+                            document.getElementById('product-value').value = product.value;
+                            document.getElementById('product-modal').classList.remove('hidden');
+                        }
+                    }
+                    
+                    // Delete product
+                    if (e.target.classList.contains('delete-product')) {
+                        if (confirm('Tem certeza que deseja excluir este produto?')) {
+                            const id = e.target.getAttribute('data-id');
+                            DB.deleteProduct(parseInt(id));
+                            this.loadProducts();
+                            this.loadProductsDropdown();
+                        }
+                    }
+                    
+                    // Update referral status
+                    if (e.target.hasAttribute('data-action')) {
+                        const id = e.target.getAttribute('data-id');
+                        const action = e.target.getAttribute('data-action');
+                        
+                        DB.updateReferralStatus(parseInt(id), action);
+                        this.loadAllReferrals();
+                        this.loadAdminData();
+                    }
+                    
+                    // View withdrawal
+                    if (e.target.classList.contains('view-withdrawal')) {
+                        const id = e.target.getAttribute('data-id');
+                        const withdrawal = DB.withdrawals.find(w => w.id === parseInt(id));
+                        
+                        if (withdrawal) {
+                            const user = DB.users.find(u => u.number === withdrawal.userNumber);
+                            const userName = user ? user.name : 'Desconhecido';
+                            
+                            document.getElementById('withdrawal-details').innerHTML = `
+                                <div>
+                                    <p class="text-sm text-gray-400">Usuário</p>
+                                    <p>${userName} (${withdrawal.userNumber})</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-400">Valor</p>
+                                    <p>R$ ${withdrawal.amount.toFixed(2)}</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-400">Método</p>
+                                    <p>${withdrawal.method}</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-400">Detalhes</p>
+                                    <p>${withdrawal.details}</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-400">Data</p>
+                                    <p>${new Date(withdrawal.date).toLocaleString()}</p>
+                                </div>
+                            `;
+                            
+                            document.getElementById('approve-withdrawal').setAttribute('data-id', withdrawal.id);
+                            document.getElementById('reject-withdrawal').setAttribute('data-id', withdrawal.id);
+                            
+                            document.getElementById('withdrawal-modal').classList.remove('hidden');
+                        }
+                    }
+                });
+                
+                // Close withdrawal modal
+                document.getElementById('close-withdrawal-modal').addEventListener('click', () => {
+                    document.getElementById('withdrawal-modal').classList.add('hidden');
+                });
+
+                // Close user profile modal
+                document.getElementById('close-user-profile').addEventListener('click', () => {
+                    document.getElementById('user-profile-modal').classList.add('hidden');
+                });
+
+                // View profile button (delegated)
+                document.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('view-profile')) {
+                        const number = e.target.getAttribute('data-id');
+                        const user = DB.getUserByNumber(number);
+                        
+                        if (user) {
+                            document.getElementById('profile-name').textContent = user.name;
+                            document.getElementById('profile-number').textContent = user.number;
+                            document.getElementById('profile-status').textContent = user.isBlocked ? 'Bloqueado' : 'Ativo';
+                            document.getElementById('profile-referrals').textContent = user.referralsCount || 0;
+                            document.getElementById('profile-wallet').textContent = `R$ ${user.wallet.toFixed(2)}`;
+                            document.getElementById('profile-subscription').textContent = `R$ ${user.subscriptionBalance.toFixed(2)}`;
+                            
+                            // Set current user number on buttons
+                            document.getElementById('block-user-btn').setAttribute('data-number', user.number);
+                            document.getElementById('unblock-user-btn').setAttribute('data-number', user.number);
+                            
+                            // Show appropriate button
+                            if (user.isBlocked) {
+                                document.getElementById('block-user-btn').classList.add('hidden');
+                                document.getElementById('unblock-user-btn').classList.remove('hidden');
+                            } else {
+                                document.getElementById('block-user-btn').classList.remove('hidden');
+                                document.getElementById('unblock-user-btn').classList.add('hidden');
+                            }
+                            
+                            document.getElementById('user-profile-modal').classList.remove('hidden');
+                        }
+                    }
+                });
+
+                // Block user button
+                document.getElementById('block-user-btn').addEventListener('click', () => {
+                    const number = document.getElementById('block-user-btn').getAttribute('data-number');
+                    if (DB.toggleUserBlock(number)) {
+                        alert('Usuário bloqueado com sucesso!');
+                        document.getElementById('user-profile-modal').classList.add('hidden');
+                        this.loadAdminData();
+                    }
+                });
+
+                // Unblock user button
+                document.getElementById('unblock-user-btn').addEventListener('click', () => {
+                    const number = document.getElementById('unblock-user-btn').getAttribute('data-number');
+                    if (DB.toggleUserBlock(number)) {
+                        alert('Usuário desbloqueado com sucesso!');
+                        document.getElementById('user-profile-modal').classList.add('hidden');
+                        this.loadAdminData();
+                    }
+                });
+                
+                // Approve withdrawal
+                document.getElementById('approve-withdrawal').addEventListener('click', () => {
+                    const id = document.getElementById('approve-withdrawal').getAttribute('data-id');
+                    DB.updateWithdrawalStatus(parseInt(id), 'approved');
+                    document.getElementById('withdrawal-modal').classList.add('hidden');
+                    this.loadWithdrawals();
+                    this.loadAdminData();
+                });
+                
+                // Reject withdrawal
+                document.getElementById('reject-withdrawal').addEventListener('click', () => {
+                    const id = document.getElementById('reject-withdrawal').getAttribute('data-id');
+                    DB.updateWithdrawalStatus(parseInt(id), 'rejected');
+                    document.getElementById('withdrawal-modal').classList.add('hidden');
+                    this.loadWithdrawals();
+                    this.loadAdminData();
+                });
+            },
+            
+            switchTab: function(tab) {
+                this.currentTab = tab;
+                
+                // Update tab buttons
+                document.getElementById('users-tab').classList.remove('border-secondary');
+                document.getElementById('referrals-tab').classList.remove('border-secondary');
+                document.getElementById('withdrawals-tab').classList.remove('border-secondary');
+                document.getElementById('products-tab').classList.remove('border-secondary');
+                document.getElementById('credentials-tab').classList.remove('border-secondary');
+                
+                document.getElementById('users-tab').classList.add('border-transparent');
+                document.getElementById('referrals-tab').classList.add('border-transparent');
+                document.getElementById('withdrawals-tab').classList.add('border-transparent');
+                document.getElementById('products-tab').classList.add('border-transparent');
+                document.getElementById('credentials-tab').classList.add('border-transparent');
+                
+                document.getElementById(`${tab}-tab`).classList.remove('border-transparent');
+                document.getElementById(`${tab}-tab`).classList.add('border-secondary');
+                
+                // Update tab content
+                document.getElementById('users-tab-content').classList.add('hidden');
+                document.getElementById('referrals-tab-content').classList.add('hidden');
+                document.getElementById('withdrawals-tab-content').classList.add('hidden');
+                document.getElementById('products-tab-content').classList.add('hidden');
+                document.getElementById('credentials-tab-content').classList.add('hidden');
+                
+                document.getElementById(`${tab}-tab-content`).classList.remove('hidden');
+                
+                // Load data if needed
+                if (tab === 'referrals') {
+                    this.loadAllReferrals();
+                } else if (tab === 'withdrawals') {
+                    this.loadWithdrawals();
+                } else if (tab === 'products') {
+                    this.loadProducts();
+                }
+            }
+        };
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', () => {
+            AppState.init();
+        });
+    </script>
+</body>
+</html>
